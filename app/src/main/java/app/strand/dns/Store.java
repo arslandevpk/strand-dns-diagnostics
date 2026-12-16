@@ -11,8 +11,10 @@ import org.json.JSONObject;
 public final class Store {
     private static final String PREFS = "strand.v1";
     private final SharedPreferences prefs;
+    private final Context app;
 
     public Store(Context context) {
+        app = context.getApplicationContext();
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
@@ -61,6 +63,7 @@ public final class Store {
             for (int i = 0; i < session.history.size(); i++) history.put(resultJson(session.history.get(i)));
             json.put("history", history);
             prefs.edit().putString("session", json.toString()).apply();
+            StrandWidget.sessionChanged(app);
         } catch (Exception ignored) {
             // A full store shouldn't block the check the user just ran.
         }
