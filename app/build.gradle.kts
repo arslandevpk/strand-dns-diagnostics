@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "app.strand.dns"
-    compileSdk = 34
+    compileSdk = 35
 
     buildFeatures {
         buildConfig = true

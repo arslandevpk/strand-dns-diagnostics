@@ -17,7 +17,7 @@ Probes run on the device, and recent checks are stored locally. Strand DNS requi
 
 ## Build from source
 
-The app requires Android 7.0 or later. To build it, use JDK 17 and Android SDK Platform 34. Open the project in Android Studio or run the included Gradle wrapper:
+The app requires Android 7.0 or later. To build it, use JDK 17 and Android SDK Platform 35. Open the project in Android Studio or run the included Gradle wrapper:
 
 ```sh
 ./gradlew assembleDebug

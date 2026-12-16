@@ -23,7 +23,7 @@ jobs:
       - name: Install Android SDK packages
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            'platforms;android-34' 'build-tools;34.0.0'
+            'platforms;android-35' 'build-tools;35.0.0'
       - name: Build APK
         env:
           BITDRIFT_SDK_KEY: ${{ secrets.BITDRIFT_SDK_KEY }}
@@ -66,9 +66,9 @@ jobs:
               exit 1
             fi
           done
-          tools="$ANDROID_HOME/build-tools/34.0.0"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
           if [[ ! -x "$tools/apksigner" ]]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;34.0.0'
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
           fi
           keystore="$(mktemp -p "$RUNNER_TEMP")"
           trap 'rm -f "$keystore"' EXIT
