@@ -6,12 +6,17 @@ android {
     namespace = "app.strand.dns"
     compileSdk = 34
 
+    buildFeatures {
+        buildConfig = true
+    }
+
     defaultConfig {
         applicationId = "app.strand.dns"
         minSdk = 24
         targetSdk = 34
         versionCode = 2
         versionName = "1.0.1"
+        buildConfigField("String", "BITDRIFT_SDK_KEY", "\"${System.getenv("BITDRIFT_SDK_KEY") ?: ""}\"")
     }
 
     compileOptions {
@@ -28,4 +33,8 @@ android {
             )
         }
     }
+}
+
+dependencies {
+    implementation("io.bitdrift:capture:0.52.1")
 }

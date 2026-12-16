@@ -25,6 +25,8 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             'platforms;android-34' 'build-tools;34.0.0'
       - name: Build APK
+        env:
+          BITDRIFT_SDK_KEY: ${{ secrets.BITDRIFT_SDK_KEY }}
         run: ./gradlew --no-daemon assembleDebug assembleRelease
       - uses: actions/upload-artifact@v4
         with:
@@ -74,8 +76,8 @@ jobs:
           "$tools/zipalign" -c 4 app-release-unsigned.apk
           "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$STRAND_KEY_ALIAS" \
             --ks-pass env:STRAND_KEYSTORE_PASSWORD --key-pass env:STRAND_KEY_PASSWORD \
-            --out "strand-dns-${RELEASE_TAG}.apk" app-release-unsigned.apk
-          "$tools/apksigner" verify --print-certs "strand-dns-${RELEASE_TAG}.apk"
+            --out "strand-dns-diagnostics.apk" app-release-unsigned.apk
+          "$tools/apksigner" verify --print-certs "strand-dns-diagnostics.apk"
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -83,8 +85,8 @@ jobs:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
           if gh release view "$RELEASE_TAG" --repo "$GH_REPO" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "strand-dns-${RELEASE_TAG}.apk" --repo "$GH_REPO"
+            gh release upload "$RELEASE_TAG" "strand-dns-diagnostics.apk" --repo "$GH_REPO" --clobber
           else
-            gh release create "$RELEASE_TAG" "strand-dns-${RELEASE_TAG}.apk" \
+            gh release create "$RELEASE_TAG" "strand-dns-diagnostics.apk" \
               --repo "$GH_REPO" --verify-tag --generate-notes
           fi
