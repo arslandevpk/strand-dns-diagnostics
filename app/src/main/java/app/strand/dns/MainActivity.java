@@ -443,6 +443,11 @@ public final class MainActivity extends Activity {
 
     private void finishWith(Models.ProbeResult primary, Models.ProbeResult doh, Models.ProbeResult dot) {
         busy = false;
+        if(doh==null && dot==null) WidgetHistory.record(this,primary);
+        else {
+            WidgetHistory.record(this,doh);
+            WidgetHistory.record(this,dot);
+        }
         session.remember(primary, doh, dot);
         store.save(session);
         refresh();
@@ -520,6 +525,7 @@ public final class MainActivity extends Activity {
             clear.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
                     session.history.clear();
+                    WidgetHistory.clear(MainActivity.this);
                     store.save(session);
                     refresh();
                 }

@@ -1,6 +1,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:minWidth="250dp" android:minHeight="250dp"
+    android:minWidth="220dp" android:minHeight="220dp"
     android:targetCellWidth="4" android:targetCellHeight="4"
     android:configure="app.strand.dns.WidgetSetup" android:widgetFeatures="reconfigurable"
-    android:initialLayout="@layout/strand_large" android:widgetCategory="home_screen"
-    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0" />
+    android:initialLayout="@layout/strand_large" android:previewLayout="@layout/sw_large_preview" android:previewImage="@drawable/sw_large_sample"
+    android:widgetCategory="home_screen"
+    android:minResizeWidth="220dp" android:minResizeHeight="220dp" android:resizeMode="horizontal|vertical" android:updatePeriodMillis="0" />

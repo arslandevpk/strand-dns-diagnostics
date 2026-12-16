@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".StrandApplication"
         android:allowBackup="true"
@@ -29,6 +31,10 @@
         </activity>
         <service android:name=".WidgetCheck" android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="true" />
+        <receiver android:name=".StrandWidget$Mini" android:exported="false" android:label="Strand DNS 1×1">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/strand_mini" />
+        </receiver>
         <receiver android:name=".StrandWidget$Compact" android:exported="false" android:label="Strand DNS 2×1">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/strand_compact" />

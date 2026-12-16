@@ -1,0 +1,7 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sw_result" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:gravity="center" android:padding="3dp" android:background="@drawable/sw_mini_surface"
+    android:textColor="#D2F25C" android:textStyle="bold" android:fontFamily="sans-serif-medium"
+    android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8sp" android:autoSizeMaxTextSize="26sp"
+    android:autoSizeStepGranularity="1sp" android:textSize="13sp" android:includeFontPadding="false"
+    android:maxLines="2" android:text="42 ms" />

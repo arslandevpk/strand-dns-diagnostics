@@ -2,4 +2,8 @@
     <color name="sw_surface">#F6FAEF</color>
     <color name="sw_ink">#182015</color>
     <color name="sw_accent">#405B00</color>
+    <color name="sw_card">#E5EEDB</color>
+    <color name="sw_mint">#2A6861</color>
+    <color name="sw_button">#FFFFFF</color>
+    <color name="sw_muted">#516249</color>
 </resources>

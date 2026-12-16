@@ -1,6 +1,10 @@
 package app.strand.dns;
 
 import android.app.Activity;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.RelativeSizeSpan;
 import android.appwidget.AppWidgetManager;
 import android.content.*;
 import android.content.res.Configuration;
@@ -15,7 +19,6 @@ public final class WidgetSetup extends Activity {
     private RadioGroup modes;
     private Spinner saved;
     private EditText custom;
-    private TextView info;
     private final List<String> keys = new ArrayList<>();
     private final List<String> labels = new ArrayList<>();
     private int dp(int value) {return Math.round(value*getResources().getDisplayMetrics().density);}
@@ -65,7 +68,8 @@ public final class WidgetSetup extends Activity {
         TextView title=text("Choose a resolver",26,ink);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         body.addView(title);
-        body.addView(text("Tap the hostname on this widget to change it later.",15,ink));
+        boolean mini=StrandWidget.size(this,id)==StrandWidget.MINI;
+        body.addView(text(mini ? "Refreshes about every 15 minutes. Tap the widget to change resolver." : "Tap the hostname on this widget to change it later.",15,ink));
         Models.Session session=new Store(this).load();
         SharedPreferences pref=StrandWidget.prefs(this,id);
         String fixed=pref.getString("fixed",null);
@@ -78,18 +82,31 @@ public final class WidgetSetup extends Activity {
         }
         modes=new RadioGroup(this);
         String[] choices={"Follow main app","Saved resolver","Custom resolver"};
+        Endpoints.Parsed current=StrandWidget.parse(session.protocol+" "+session.endpoint);
+        String[] details={
+            current==null ? "Current: No resolver selected in the app" : "Current: "+StrandWidget.host(current),
+            "Choose a saved endpoint, recent check or preset.",
+            "Enter a DoH URL or DoT hostname."
+        };
+        int muted=dark?0xffbec6bb:0xff50594c;
         for (int i=0;i<choices.length;i++) {
             RadioButton option=new RadioButton(this);
             option.setId(i+1);
-            option.setText(choices[i]);
+            SpannableString label=new SpannableString(choices[i]+"\n"+details[i]);
+            int start=choices[i].length()+1;
+            label.setSpan(new RelativeSizeSpan(0.82f),start,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            label.setSpan(new ForegroundColorSpan(muted),start,label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            if(i==0 && current!=null)
+                label.setSpan(new ForegroundColorSpan(accent),start+"Current: ".length(),label.length(),Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            option.setSingleLine(false);
+            option.setLineSpacing(dp(3),1f);
+            option.setText(label);
             style(option,17,ink);
-            option.setMinHeight(dp(56));
+            option.setMinHeight(dp(72));
             option.setButtonTintList(android.content.res.ColorStateList.valueOf(accent));
             modes.addView(option);
         }
         body.addView(modes);
-        info=text("",15,ink);
-        body.addView(info);
         saved=new Spinner(this,Spinner.MODE_DIALOG);
         saved.setPrompt("Saved resolvers");
         saved.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,labels) {
@@ -104,15 +121,17 @@ public final class WidgetSetup extends Activity {
         });
         saved.setBackgroundColor(surface);
         saved.setContentDescription("Select saved resolver");
-        body.addView(saved);
+        modes.addView(saved,2);
         custom=new EditText(this);
         style(custom,16,ink);
-        custom.setHint("https://dns.example/dns-query or dns.example");
+        custom.setHint("https://dns.example/dns-query");
         custom.setHintTextColor(dark?0xffaaaaaa:0xff606060);
         custom.setSingleLine();
         custom.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_VARIATION_URI);
         custom.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accent));
-        body.addView(custom);
+        modes.addView(custom);
+        TextView note=text("Custom endpoints are saved on this device.",14,muted);
+        body.addView(note);
         Button apply=new Button(this);
         apply.setText(pref.getBoolean("ready",false)?"Save changes":"Add widget");
         apply.setTextColor(surface);
@@ -127,12 +146,8 @@ public final class WidgetSetup extends Activity {
         body.addView(cancel);
         modes.setOnCheckedChangeListener((group,mode)->{
             saved.setVisibility(mode==2?View.VISIBLE:View.GONE);
+            note.setVisibility(mode==3?View.VISIBLE:View.GONE);
             custom.setVisibility(mode==3?View.VISIBLE:View.GONE);
-            Endpoints.Parsed current=StrandWidget.parse(session.protocol+" "+session.endpoint);
-            info.setText(mode==1 ? "Tracks the app’s selected resolver. "+
-                    (current==null?"Choose one in Strand DNS when ready.":"Currently "+StrandWidget.host(current))
-                    :mode==2?"Choose a saved endpoint, recent check or preset."
-                    :"Enter an HTTPS URL for DoH or a hostname for DoT. This endpoint will be saved on this device.");
         });
         String selected=state==null?fixed:state.getString("selection");
         if (keys.contains(selected)) saved.setSelection(keys.indexOf(selected));
@@ -177,6 +192,10 @@ public final class WidgetSetup extends Activity {
         if(mode==3)e.putString("custom",raw);
         e.apply();
         StrandWidget.render(this,id);
+        if(StrandWidget.size(this,id)==StrandWidget.MINI) {
+            WidgetCheck.scheduleMini(this,id);
+            WidgetCheck.enqueue(this,id);
+        }
         setResult(RESULT_OK,new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID,id));
         finish();
     }
